@@ -1,0 +1,94 @@
+{
+  "workflow": "Post Scheduled LinkedIn/Facebook Posts from Airtable",
+  "platform": "Make.com",
+  "sequence": [
+    {
+      "id": 1,
+      "module": "slack:scheduleMessage",
+      "configuration_fields": [
+        "channel",
+        "channelType",
+        "channelWType",
+        "parse",
+        "post_at",
+        "text"
+      ],
+      "branches": []
+    },
+    {
+      "id": 12,
+      "module": "airtable:ActionSearchRecords",
+      "configuration_fields": [
+        "base",
+        "formula",
+        "maxRecords",
+        "sort",
+        "table",
+        "useColumnId"
+      ],
+      "branches": []
+    },
+    {
+      "id": 11,
+      "module": "airtable:ActionGetRecord",
+      "configuration_fields": [
+        "base",
+        "id",
+        "table",
+        "useColumnId"
+      ],
+      "branches": []
+    },
+    {
+      "id": 8,
+      "module": "openai-gpt-3:CreateCompletion",
+      "configuration_fields": [
+        "max_tokens",
+        "messages",
+        "model",
+        "n_completions",
+        "response_format",
+        "select",
+        "temperature",
+        "top_p"
+      ],
+      "branches": []
+    },
+    {
+      "id": 15,
+      "module": "facebook-pages:CreatePostWithPhotos",
+      "configuration_fields": [
+        "message",
+        "page_id",
+        "photos"
+      ],
+      "branches": []
+    },
+    {
+      "id": 9,
+      "module": "slack:CreateMessage",
+      "configuration_fields": [
+        "channel",
+        "channelType",
+        "channelWType",
+        "mrkdwn",
+        "parse",
+        "text"
+      ],
+      "branches": []
+    },
+    {
+      "id": 13,
+      "module": "airtable:ActionUpdateRecords",
+      "configuration_fields": [
+        "base",
+        "id",
+        "record",
+        "table",
+        "typecast",
+        "useColumnId"
+      ],
+      "branches": []
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+{
+  "workflow": "RSS Social Media Content Creation - Demo",
+  "platform": "Make.com",
+  "sequence": [
+    {
+      "id": 1,
+      "module": "google-sheets:filterRows",
+      "configuration_fields": [
+        "dateTimeRenderOption",
+        "from",
+        "includesHeaders",
+        "sheetId",
+        "sortOrder",
+        "spreadsheetId",
+        "tableFirstRow",
+        "valueRenderOption"
+      ],
+      "branches": []
+    },
+    {
+      "id": 2,
+      "module": "rss:ActionReadArticles",
+      "configuration_fields": [
+        "filterDateFrom",
+        "filterDateTo",
+        "gzip",
+        "include",
+        "maxResults",
+        "password",
+        "url",
+        "username"
+      ],
+      "branches": []
+    },
+    {
+      "id": 3,
+      "module": "airtable:ActionCreateRecord",
+      "configuration_fields": [
+        "base",
+        "record",
+        "table",
+        "typecast",
+        "useColumnId"
+      ],
+      "branches": []
+    },
+    {
+      "id": 4,
+      "module": "http:ActionSendData",
+      "configuration_fields": [
+        "authPass",
+        "authUser",
+        "bodyType",
+        "ca",
+        "followAllRedirects",
+        "followRedirect",
+        "gzip",
+        "handleErrors",
+        "headers",
+        "method",
+        "parseResponse",
+        "qs",
+        "rejectUnauthorized",
+        "serializeUrl",
+        "shareCookies",
+        "timeout",
+        "url",
+        "useMtls",
+        "useNewZLibDeCompress",
+        "useQuerystring"
+      ],
+      "branches": []
+    },
+    {
+      "id": 5,
+      "module": "regexp:HTMLToText",
+      "configuration_fields": [
+        "html",
+        "newline",
+        "uppercaseHeadings"
+      ],
+      "branches": []
+    },
+    {
+      "id": 6,
+      "module": "perplexity-ai:createAChatCompletion",
+      "configuration_fields": [
+        "messages",
+        "model",
+        "web_search_options"
+      ],
+      "branches": []
+    },
+    {
+      "id": 7,
+      "module": "openai-gpt-3:messageAssistantAdvanced",
+      "configuration_fields": [
+        "assistantId",
+        "message",
+        "role"
+      ],
+      "branches": []
+    },
+    {
+      "id": 8,
+      "module": "openai-gpt-3:CreateCompletion",
+      "configuration_fields": [
+        "max_tokens",
+        "messages",
+        "model",
+        "n_completions",
+        "response_format",
+        "select",
+        "temperature",
+        "top_p"
+      ],
+      "branches": []
+    },
+    {
+      "id": 9,
+      "module": "airtable:ActionUpdateRecords",
+      "configuration_fields": [
+        "base",
+        "id",
+        "record",
+        "table",
+        "typecast",
+        "useColumnId"
+      ],
+      "branches": []
+    },
+    {
+      "id": 10,
+      "module": "builtin:BasicRouter",
+      "configuration_fields": [],
+      "branches": [
+        [
+          {
+            "id": 11,
+            "module": "openai-gpt-3:messageAssistantAdvanced",
+            "configuration_fields": [
+              "assistantId",
+              "message",
+              "role"
+            ],
+            "branches": []
+          },
+          {
+            "id": 20,
+            "module": "airtable:ActionCreateRecord",
+            "configuration_fields": [
+              "base",
+              "record",
+              "table",
+              "typecast",
+              "useColumnId"
+            ],
+            "branches": []
+          }
+        ],
+        [
+          {
+            "id": 12,
+            "module": "openai-gpt-3:messageAssistantAdvanced",
+            "configuration_fields": [
+              "assistantId",
+              "message",
+              "role"
+            ],
+            "branches": []
+          },
+          {
+            "id": 13,
+            "module": "http:ActionSendData",
+            "configuration_fields": [
+              "authPass",
+              "authUser",
+              "bodyType",
+              "ca",
+              "contentType",
+              "data",
+              "followAllRedirects",
+              "followRedirect",
+              "gzip",
+              "handleErrors",
+              "headers",
+              "method",
+              "parseResponse",
+              "qs",
+              "rejectUnauthorized",
+              "serializeUrl",
+              "shareCookies",
+              "timeout",
+              "url",
+              "useMtls",
+              "useNewZLibDeCompress",
+              "useQuerystring"
+            ],
+            "branches": []
+          },
+          {
+            "id": 14,
+            "module": "util:FunctionSleep",
+            "configuration_fields": [
+              "duration"
+            ],
+            "branches": []
+          },
+          {
+            "id": 15,
+            "module": "http:ActionSendData",
+            "configuration_fields": [
+              "authPass",
+              "authUser",
+              "bodyType",
+              "ca",
+              "followAllRedirects",
+              "followRedirect",
+              "gzip",
+              "handleErrors",
+              "headers",
+              "method",
+              "parseResponse",
+              "qs",
+              "rejectUnauthorized",
+              "serializeUrl",
+              "shareCookies",
+              "timeout",
+              "url",
+              "useMtls",
+              "useNewZLibDeCompress",
+              "useQuerystring"
+            ],
+            "branches": []
+          },
+          {
+            "id": 16,
+            "module": "builtin:BasicRouter",
+            "configuration_fields": [],
+            "branches": [
+              [
+                {
+                  "id": 17,
+                  "module": "openai-gpt-3:messageAssistantAdvanced",
+                  "configuration_fields": [
+                    "assistantId",
+                    "message",
+                    "role"
+                  ],
+                  "branches": []
+                },
+                {
+                  "id": 19,
+                  "module": "openai-gpt-3:messageAssistantAdvanced",
+                  "configuration_fields": [
+                    "assistantId",
+                    "message",
+                    "role"
+                  ],
+                  "branches": []
+                },
+                {
+                  "id": 21,
+                  "module": "airtable:ActionCreateRecord",
+                  "configuration_fields": [
+                    "base",
+                    "record",
+                    "table",
+                    "typecast",
+                    "useColumnId"
+                  ],
+                  "branches": []
+                }
+              ],
+              [
+                {
+                  "id": 18,
+                  "module": "openai-gpt-3:messageAssistantAdvanced",
+                  "configuration_fields": [
+                    "assistantId",
+                    "message",
+                    "role"
+                  ],
+                  "branches": []
+                },
+                {
+                  "id": 22,
+                  "module": "airtable:ActionCreateRecord",
+                  "configuration_fields": [
+                    "base",
+                    "record",
+                    "table",
+                    "typecast",
+                    "useColumnId"
+                  ],
+                  "branches": []
+                }
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

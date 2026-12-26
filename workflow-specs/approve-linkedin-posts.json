@@ -1,0 +1,50 @@
+{
+  "workflow": "Approve LinkedIn Posts",
+  "platform": "Make.com",
+  "sequence": [
+    {
+      "id": 3,
+      "module": "gateway:CustomWebHook",
+      "configuration_fields": [
+        "maxResults"
+      ],
+      "branches": []
+    },
+    {
+      "id": 4,
+      "module": "airtable:ActionGetRecord",
+      "configuration_fields": [
+        "base",
+        "id",
+        "table",
+        "useColumnId"
+      ],
+      "branches": []
+    },
+    {
+      "id": 5,
+      "module": "airtable:ActionCreateRecord",
+      "configuration_fields": [
+        "base",
+        "record",
+        "table",
+        "typecast",
+        "useColumnId"
+      ],
+      "branches": []
+    },
+    {
+      "id": 6,
+      "module": "airtable:ActionUpdateRecords",
+      "configuration_fields": [
+        "base",
+        "id",
+        "record",
+        "table",
+        "typecast",
+        "useColumnId"
+      ],
+      "branches": []
+    }
+  ]
+}

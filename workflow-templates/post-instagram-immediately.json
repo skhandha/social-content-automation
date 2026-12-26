@@ -1,0 +1,161 @@
+{
+  "name": "Post Instagram Immediately",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "airtable:ActionGetRecord",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "id": "{{1.id}}",
+        "base": "REPLACE_WITH_BASE",
+        "table": "REPLACE_WITH_TABLE",
+        "useColumnId": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "model": "REPLACE_WITH_MODEL",
+        "top_p": "REPLACE_WITH_TOP_P",
+        "select": "REPLACE_WITH_SELECT",
+        "messages": [
+          {
+            "role": "system",
+            "content": "REPLACE_WITH_CONTENT"
+          },
+          {
+            "role": "user",
+            "content": "REPLACE_WITH_CONTENT",
+            "imageDetail": "auto"
+          }
+        ],
+        "max_tokens": "REPLACE_WITH_MAX_TOKENS",
+        "temperature": "REPLACE_WITH_TEMPERATURE",
+        "n_completions": "REPLACE_WITH_N_COMPLETIONS",
+        "response_format": "text"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "instagram-business:CreatePostPhoto",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "caption": "{{3.choices[].message.content}}",
+        "accountId": "REPLACE_WITH_ACCOUNTID",
+        "image_url": "{{2.`Instagram Post Creative`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 969,
+          "y": 2
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "facebook-pages:CreatePostWithPhotos",
+      "version": 6,
+      "parameters": {},
+      "mapper": {
+        "photos": [
+          {
+            "url": "{{2.`Instagram Post Creative`}}",
+            "type": "url"
+          }
+        ],
+        "message": "{{3.choices[].message.content}}",
+        "page_id": "REPLACE_WITH_PAGE_ID"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1323,
+          "y": -7
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "slack:CreateMessage",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "text": "REPLACE_WITH_TEXT",
+        "parse": false,
+        "mrkdwn": true,
+        "channel": "REPLACE_WITH_CHANNEL",
+        "channelType": "REPLACE_WITH_CHANNELTYPE",
+        "channelWType": "list"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1648,
+          "y": -9
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "airtable:ActionUpdateRecords",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "id": "{{2.id}}",
+        "base": "REPLACE_WITH_BASE",
+        "table": "REPLACE_WITH_TABLE",
+        "record": {
+          "fldkeykjYTYmaFbge": "REPLACE_WITH_FLDKEYKJYTYMAFBGE",
+          "fldoKUNFsdRUqVqKW": "{{now}}"
+        },
+        "typecast": false,
+        "useColumnId": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 1980,
+          "y": -18
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false
+    }
+  }
+}

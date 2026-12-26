@@ -1,0 +1,191 @@
+{
+  "name": "Post Scheduled Instagram Posts from Airtable ",
+  "flow": [
+    {
+      "id": 1,
+      "module": "slack:scheduleMessage",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "text": "REPLACE_WITH_TEXT",
+        "parse": false,
+        "channel": "REPLACE_WITH_CHANNEL",
+        "post_at": "{{addMinutes(now; 1)}}",
+        "channelType": "REPLACE_WITH_CHANNELTYPE",
+        "channelWType": "list"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 12,
+      "module": "airtable:ActionSearchRecords",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "base": "REPLACE_WITH_BASE",
+        "sort": [
+          {
+            "field": "REPLACE_WITH_FIELD",
+            "direction": "asc"
+          }
+        ],
+        "table": "REPLACE_WITH_TABLE",
+        "formula": "REPLACE_WITH_FORMULA",
+        "maxRecords": "REPLACE_WITH_MAXRECORDS",
+        "useColumnId": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 11,
+      "module": "airtable:ActionGetRecord",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "id": "{{12.id}}",
+        "base": "REPLACE_WITH_BASE",
+        "table": "REPLACE_WITH_TABLE",
+        "useColumnId": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 8,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "model": "gpt-4o",
+        "top_p": "REPLACE_WITH_TOP_P",
+        "select": "REPLACE_WITH_SELECT",
+        "messages": [
+          {
+            "role": "system",
+            "content": "REPLACE_WITH_CONTENT"
+          },
+          {
+            "role": "user",
+            "content": "REPLACE_WITH_CONTENT",
+            "imageDetail": "auto"
+          }
+        ],
+        "max_tokens": "REPLACE_WITH_MAX_TOKENS",
+        "temperature": "REPLACE_WITH_TEMPERATURE",
+        "n_completions": "REPLACE_WITH_N_COMPLETIONS",
+        "response_format": "text"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 14,
+      "module": "instagram-business:CreatePostPhoto",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "caption": "{{8.choices[].message.content}}",
+        "accountId": "REPLACE_WITH_ACCOUNTID",
+        "image_url": "{{11.`Instagram Post Creative`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 16,
+      "module": "facebook-pages:CreatePostWithPhotos",
+      "version": 6,
+      "parameters": {},
+      "mapper": {
+        "photos": [
+          {
+            "url": "{{11.`Instagram Post Creative`}}",
+            "type": "url"
+          }
+        ],
+        "message": "{{8.choices[].message.content}}",
+        "page_id": "REPLACE_WITH_PAGE_ID"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 9,
+      "module": "slack:CreateMessage",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "text": "REPLACE_WITH_TEXT",
+        "parse": false,
+        "mrkdwn": true,
+        "channel": "REPLACE_WITH_CHANNEL",
+        "channelType": "REPLACE_WITH_CHANNELTYPE",
+        "channelWType": "list"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1800,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 13,
+      "module": "airtable:ActionUpdateRecords",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "id": "{{12.id}}",
+        "base": "REPLACE_WITH_BASE",
+        "table": "REPLACE_WITH_TABLE",
+        "record": {
+          "fldkeykjYTYmaFbge": "REPLACE_WITH_FLDKEYKJYTYMAFBGE",
+          "fldoKUNFsdRUqVqKW": "{{now}}"
+        },
+        "typecast": false,
+        "useColumnId": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 2100,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false
+    }
+  }
+}

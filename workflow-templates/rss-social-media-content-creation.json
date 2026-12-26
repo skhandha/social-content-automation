@@ -1,0 +1,578 @@
+{
+  "name": "RSS Social Media Content Creation - Demo",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "from": "REPLACE_WITH_FROM",
+        "sheetId": "REPLACE_WITH_SHEETID",
+        "sortOrder": "asc",
+        "spreadsheetId": "REPLACE_WITH_SPREADSHEETID",
+        "tableFirstRow": "REPLACE_WITH_TABLEFIRSTROW",
+        "includesHeaders": true,
+        "valueRenderOption": "REPLACE_WITH_VALUERENDEROPTION",
+        "dateTimeRenderOption": "REPLACE_WITH_DATETIMERENDEROPTION"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 300
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "rss:ActionReadArticles",
+      "version": 4,
+      "parameters": {
+        "include": []
+      },
+      "mapper": {
+        "url": "{{1.`1`}}",
+        "gzip": true,
+        "password": "",
+        "username": "",
+        "maxResults": "{{1.`2`}}",
+        "filterDateTo": "",
+        "filterDateFrom": "{{addDays(now; -7)}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 300
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "airtable:ActionCreateRecord",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "base": "REPLACE_WITH_BASE",
+        "table": "REPLACE_WITH_TABLE",
+        "record": {
+          "fld2iKXrzxlrYPkLy": "{{2.url}}",
+          "fldRKz7Xa881x7790": "{{2.title}}",
+          "fldt1IcIKHxljzm57": "{{2.dateCreated}}",
+          "fldxWGOdajULPczSd": "{{2.author}}"
+        },
+        "typecast": false,
+        "useColumnId": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 300
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "{{2.url}}",
+        "gzip": true,
+        "method": "REPLACE_WITH_METHOD",
+        "headers": [],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "bodyType": "",
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": false,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 300
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "regexp:HTMLToText",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "html": "{{4.data}}",
+        "newline": "REPLACE_WITH_NEWLINE",
+        "uppercaseHeadings": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 300
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "perplexity-ai:createAChatCompletion",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "model": "REPLACE_WITH_MODEL",
+        "messages": [
+          {
+            "role": "system",
+            "content": "REPLACE_WITH_CONTENT"
+          },
+          {
+            "role": "user",
+            "content": "REPLACE_WITH_CONTENT"
+          }
+        ],
+        "web_search_options": {
+          "search_context_size": "REPLACE_WITH_SEARCH_CONTEXT_SIZE"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 300
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "openai-gpt-3:messageAssistantAdvanced",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "role": "user",
+        "message": "{{6.choices[].message.content}}",
+        "assistantId": "REPLACE_WITH_ASSISTANTID"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1800,
+          "y": 300
+        }
+      }
+    },
+    {
+      "id": 8,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "model": "REPLACE_WITH_MODEL",
+        "top_p": "REPLACE_WITH_TOP_P",
+        "select": "REPLACE_WITH_SELECT",
+        "messages": [
+          {
+            "role": "assistant",
+            "content": "REPLACE_WITH_CONTENT"
+          },
+          {
+            "role": "user",
+            "content": "{{7.result}}",
+            "imageDetail": "auto"
+          }
+        ],
+        "max_tokens": "REPLACE_WITH_MAX_TOKENS",
+        "temperature": "REPLACE_WITH_TEMPERATURE",
+        "n_completions": "REPLACE_WITH_N_COMPLETIONS",
+        "response_format": "text"
+      },
+      "metadata": {
+        "designer": {
+          "x": 2100,
+          "y": 300
+        }
+      }
+    },
+    {
+      "id": 9,
+      "module": "airtable:ActionUpdateRecords",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "id": "{{3.id}}",
+        "base": "REPLACE_WITH_BASE",
+        "table": "REPLACE_WITH_TABLE",
+        "record": {
+          "fldBr0tsY26fToYvh": "{{6.choices[].message.content}}",
+          "fldTt4aAPV0oqN8bk": "{{7.result}}"
+        },
+        "typecast": false,
+        "useColumnId": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 2400,
+          "y": 300
+        }
+      }
+    },
+    {
+      "id": 10,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "filter": {
+        "name": "REPLACE_WITH_NAME",
+        "conditions": [
+          [
+            {
+              "a": "{{8.result}}",
+              "b": "REPLACE_WITH_B",
+              "o": "REPLACE_WITH_O"
+            }
+          ],
+          [
+            {
+              "a": "{{8.result}}",
+              "b": "REPLACE_WITH_B",
+              "o": "REPLACE_WITH_O"
+            }
+          ],
+          [
+            {
+              "a": "{{8.result}}",
+              "b": "REPLACE_WITH_B",
+              "o": "REPLACE_WITH_O"
+            }
+          ],
+          [
+            {
+              "a": "{{8.result}}",
+              "b": "REPLACE_WITH_B",
+              "o": "REPLACE_WITH_O"
+            }
+          ],
+          [
+            {
+              "a": "{{8.result}}",
+              "b": "REPLACE_WITH_B",
+              "o": "REPLACE_WITH_O"
+            }
+          ]
+        ]
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 11,
+              "module": "openai-gpt-3:messageAssistantAdvanced",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "role": "assistant",
+                "message": "REPLACE_WITH_MESSAGE",
+                "assistantId": "REPLACE_WITH_ASSISTANTID"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3000,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 20,
+              "module": "airtable:ActionCreateRecord",
+              "version": 3,
+              "parameters": {},
+              "mapper": {
+                "base": "REPLACE_WITH_BASE",
+                "table": "REPLACE_WITH_TABLE",
+                "record": {
+                  "fldDgcYfPUpzS1kqW": "{{7.result}}",
+                  "fldHGYqwY1ktwQrCk": "{{2.url}}",
+                  "fldU2r2M9atHJITIT": "REPLACE_WITH_FLDU2R2M9ATHJITIT",
+                  "fldeOzjhXdGgDQG9d": "{{11.result}}",
+                  "fldgHk7bFl13z0H6b": "{{2.dateCreated}}"
+                },
+                "typecast": false,
+                "useColumnId": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3300,
+                  "y": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 12,
+              "module": "openai-gpt-3:messageAssistantAdvanced",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "role": "assistant",
+                "message": "REPLACE_WITH_MESSAGE",
+                "assistantId": "REPLACE_WITH_ASSISTANTID"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3000,
+                  "y": 450
+                }
+              }
+            },
+            {
+              "id": 13,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "REPLACE_WITH_URL",
+                "data": "REPLACE_WITH_DATA",
+                "gzip": true,
+                "method": "REPLACE_WITH_METHOD",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "REPLACE_WITH_AUTH_HEADER"
+                  }
+                ],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "",
+                "authUser": "",
+                "bodyType": "REPLACE_WITH_BODYTYPE",
+                "contentType": "application/json",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3300,
+                  "y": 450
+                }
+              }
+            },
+            {
+              "id": 14,
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "duration": "REPLACE_WITH_DURATION"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3600,
+                  "y": 450
+                }
+              }
+            },
+            {
+              "id": 15,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "{{13.data.response_url}}",
+                "gzip": true,
+                "method": "REPLACE_WITH_METHOD",
+                "headers": [
+                  {
+                    "name": "Authorization",
+                    "value": "REPLACE_WITH_AUTH_HEADER"
+                  }
+                ],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "",
+                "authUser": "",
+                "bodyType": "",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 3900,
+                  "y": 450
+                }
+              }
+            },
+            {
+              "id": 16,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "mapper": null,
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 17,
+                      "module": "openai-gpt-3:messageAssistantAdvanced",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {
+                        "role": "assistant",
+                        "message": "REPLACE_WITH_MESSAGE",
+                        "assistantId": "REPLACE_WITH_ASSISTANTID"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 4500,
+                          "y": 300
+                        }
+                      }
+                    },
+                    {
+                      "id": 19,
+                      "module": "openai-gpt-3:messageAssistantAdvanced",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {
+                        "role": "user",
+                        "message": "{{6.choices[].message.content}}",
+                        "assistantId": "REPLACE_WITH_ASSISTANTID"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 4800,
+                          "y": 300
+                        }
+                      }
+                    },
+                    {
+                      "id": 21,
+                      "module": "airtable:ActionCreateRecord",
+                      "version": 3,
+                      "parameters": {},
+                      "mapper": {
+                        "base": "REPLACE_WITH_BASE",
+                        "table": "REPLACE_WITH_TABLE",
+                        "record": {
+                          "fld57wIJGEL6CvDeO": "{{17.result}}",
+                          "fldOwYPJcfBUC63Go": "{{2.url}}",
+                          "fldQ4AVb8udKGjrcm": "{{19.result}}",
+                          "fldVlOGTh7Cm5pxms": "REPLACE_WITH_FLDVLOGTH7CM5PXMS",
+                          "fldk0VcOU2k5fPFGS": "{{7.result}}",
+                          "fldqlgfpd1tFj4uZL": "{{15.data.images[].url}}"
+                        },
+                        "typecast": false,
+                        "useColumnId": false
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 5100,
+                          "y": 300
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 18,
+                      "module": "openai-gpt-3:messageAssistantAdvanced",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {
+                        "role": "assistant",
+                        "message": "REPLACE_WITH_MESSAGE",
+                        "assistantId": "REPLACE_WITH_ASSISTANTID"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 4500,
+                          "y": 600
+                        }
+                      }
+                    },
+                    {
+                      "id": 22,
+                      "module": "airtable:ActionCreateRecord",
+                      "version": 3,
+                      "parameters": {},
+                      "mapper": {
+                        "base": "REPLACE_WITH_BASE",
+                        "table": "REPLACE_WITH_TABLE",
+                        "record": {
+                          "fldGyh2ypTL0hDezi": "{{15.data.images[].url}}",
+                          "fldIReE2ctZgH5kCk": "REPLACE_WITH_FLDIREE2CTZGH5KCK",
+                          "fldRQuaLfGjZvzz5W": "{{2.url}}",
+                          "fldYgsxJ3k2sntSPf": "{{7.result}}",
+                          "fldfPcpI8Dlmkwjuk": "{{18.result}}",
+                          "fldwupvNaY4z7uy8b": "{{2.dateCreated}}"
+                        },
+                        "typecast": false,
+                        "useColumnId": false
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 4800,
+                          "y": 600
+                        }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "metadata": {
+                "designer": {
+                  "x": 4200,
+                  "y": 450
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "designer": {
+          "x": 2700,
+          "y": 300
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false
+    }
+  }
+}
